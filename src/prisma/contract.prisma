@@ -26,7 +26,7 @@ model Issue {
   description Text
   status      Status             @default(OPEN)
   createdAt   DateTime           @default(now()) @onCreate(now())
-  updatedAt   DateTime            @onUpdate(now())
+  updatedAt   DateTime           @default(now()) @onUpdate(now())
 } 
 
 enum Status {

@@ -377,6 +377,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -555,7 +559,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b6afba86921f05e36dcb624371d830fd53049180476505a7deb7d55ccd031aff"
+    "storageHash": "67e81dadbb30c1900df103a5d67c4b240af5272518e8793e851527aa81589cdd"
   },
   "execution": {
     "executionHash": "b3ffd2ff10eac08a580d42ce09dedba8caf77b1582b69237c66155d6485392fb",
