@@ -48,7 +48,29 @@ const IssueForm = ({ issue }: { issue?: Issue }) => {
           <Callout.Text>{error}</Callout.Text>
         </Callout.Root>
       )}
-      <form className=" space-y-3" onSubmit={onSubmit}>
+      <form className="space-y-2" onSubmit={onSubmit}>
+        {issue && (
+          <div>
+            <Controller
+              name="status"
+              control={control}
+              defaultValue={issue.status}
+              render={({ field }) => (
+                <Select.Root value={field.value} onValueChange={field.onChange}>
+                  <Select.Trigger />
+                  <Select.Content>
+                    <Select.Group>
+                      <Select.Label>Status</Select.Label>
+                      <Select.Item value="OPEN">Open</Select.Item>
+                      <Select.Item value="IN_PROGRESS">In Progress</Select.Item>
+                      <Select.Item value="CLOSED">Closed</Select.Item>
+                    </Select.Group>
+                  </Select.Content>
+                </Select.Root>
+              )}
+            />
+          </div>
+        )}
         <TextField.Root
           defaultValue={issue?.title}
           placeholder="Title"
@@ -65,19 +87,7 @@ const IssueForm = ({ issue }: { issue?: Issue }) => {
             <SimpleMDE placeholder="Description" {...field} />
           )}
         />
-        {issue && (
-          <Select.Root defaultValue={issue.status} {...register("status")}>
-            <Select.Trigger />
-            <Select.Content>
-              <Select.Group>
-                <Select.Label>Status</Select.Label>
-                <Select.Item value="open">Open</Select.Item>
-                <Select.Item value="in-progress">In Progress</Select.Item>
-                <Select.Item value="closed">Closed</Select.Item>
-              </Select.Group>
-            </Select.Content>
-          </Select.Root>
-        )}
+
         <ErrorMessage>{errors.description?.message}</ErrorMessage>
 
         <Button disabled={isSubmitting}>

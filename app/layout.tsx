@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./theme-config.css"
+import "./theme-config.css";
 import "./globals.css";
 import "@radix-ui/themes/styles.css";
-import {Theme, ThemePanel} from "@radix-ui/themes";
+import { Container, Theme, ThemePanel } from "@radix-ui/themes";
 import NavBar from "./NavBar";
 
-
 const inter = Inter({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
 });
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -19,15 +18,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={inter.variable}
-    >
+    <html lang="en" className={inter.variable}>
       <body className="min-h-full flex flex-col">
         <Theme accentColor="violet">
           <NavBar />
-          <main className='p-5'>
-            {children}
+          <main className="p-2">
+            <Container>{children}</Container>
           </main>
         </Theme>
       </body>

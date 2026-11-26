@@ -1,22 +1,28 @@
 // use prisma-8
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id            Text             @id @onCreate(cuid(2))
+  name          String?
+  username      String?
+  email         String?            @unique
+  emailVerified DateTime?          @map("email_verified")
+  image         String?
+  posts         Post[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     temporal.CreatedAt
+  updatedAt     temporal.UpdatedAt
+
+  @@map("users")
 }
 
 model Post {
   id        Int                @id @default(autoincrement())
   title     String
   content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
+  author    User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
 }
 
@@ -25,12 +31,52 @@ model Issue {
   title       String
   description Text
   status      Status             @default(OPEN)
-  createdAt   DateTime           @default(now()) @onCreate(now())
-  updatedAt   DateTime           @default(now()) @onUpdate(now())
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
 } 
 
 enum Status {
   OPEN
   IN_PROGRESS
   CLOSED
+}
+
+model Account {
+  id                String  @id @onCreate(cuid(2))
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+ 
+model Session {
+  id           String   @id @onCreate(cuid(2))
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+ 
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+ 
+  @@unique([identifier, token])
+  @@map("verification_tokens")
 }

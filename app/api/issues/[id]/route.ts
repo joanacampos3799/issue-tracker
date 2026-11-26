@@ -12,17 +12,31 @@ export async function PATCH(request:NextRequest, { params }: { params: Promise<{
     }
 
     const issue = await db.orm.public.Issue.where({ id: issueId }).first();
-if (!issue) {
-  return NextResponse.json({ error: "Invalid Issue" }, { status: 404 });
+    if (!issue) {
+        return NextResponse.json({ error: "Invalid Issue" }, { status: 404 });
+    }
+
+    const updatedIssue = await db.orm.public.Issue
+    .where({ id: issueId })
+    .update({
+        title: body.title,
+        description: body.description,
+        status: body.status,
+    });
+
+    return NextResponse.json(updatedIssue);
 }
 
-const updatedIssue = await db.orm.public.Issue
-  .where({ id: issueId })
-  .update({
-    title: body.title,
-    description: body.description,
-    status: body.status,
-  });
+export async function DELETE(request:NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const issueId = parseInt(id);
+    const issue = await db.orm.public.Issue.where({ id: issueId }).first();
+    if (!issue) {
+        return NextResponse.json({ error: "Invalid Issue" }, { status: 404 });
+    }
 
-return NextResponse.json(updatedIssue);
+    await db.orm.public.Issue
+    .where({ id: issueId })
+    .delete();
+    return NextResponse.json({}, { status: 200 });
 }
