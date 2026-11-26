@@ -1,10 +1,11 @@
-import { Button, Table } from "@radix-ui/themes";
-import Link from "next/link";
+import { Table } from "@radix-ui/themes";
+import { Link, IssuesStatusBadge } from "@/app/components";
 import db from "@/src/prisma/db";
-import IssuesStatusBadge from "../components/IssuesStatusBadge";
 import IssueToolbar from "./IssueToolbar";
+import { connection } from "next/server";
 
 const IssuesPage = async () => {
+  await connection();
   const issues = await db.orm.public.Issue.all();
   return (
     <div>
@@ -25,7 +26,7 @@ const IssuesPage = async () => {
           {issues.map((issue) => (
             <Table.Row key={issue.id}>
               <Table.Cell>
-                {issue.title}
+                <Link href={`/issues/${issue.id}`}>{issue.title}</Link>
                 <div className="block md:hidden">
                   <IssuesStatusBadge status={issue.status} />
                 </div>
