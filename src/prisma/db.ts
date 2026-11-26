@@ -22,3 +22,4 @@ export default db;
 if (process.env.NODE_ENV !== "production") globalThis.prismaGlobal = db;
 
 export type Status = Scalars<Models.public_Issue>['status'];
+export type Issue = Models.public_Issue;
