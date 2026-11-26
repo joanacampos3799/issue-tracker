@@ -1,8 +1,12 @@
-import IssueForm from "../../_components/IssueForm";
+import dynamic from "next/dynamic";
+import IssueFormSkeleton from "../../_components/IssueFormSkeleton";
 import db from "@/src/prisma/db";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-
+const IssueForm = dynamic(() => import("../../_components/IssueForm"), {
+  ssr: false,
+  loading: () => <IssueFormSkeleton />,
+});
 interface Props {
   params: Promise<{ id: string }>;
 }
