@@ -1,8 +1,13 @@
 import { IssueSchema } from "@/app/validationSchemas";
+import { auth } from "@/auth";
 import db from "@/src/prisma/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(request:NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const session =  await auth()
+    if(!session){
+        return NextResponse.json({},{status: 401})
+    }
     const body= await request.json()
     const { id } = await params;
     const issueId = parseInt(id);
@@ -28,6 +33,10 @@ export async function PATCH(request:NextRequest, { params }: { params: Promise<{
 }
 
 export async function DELETE(request:NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const session =  await auth()
+        if(!session){
+            return NextResponse.json({},{status: 401})
+        }
     const { id } = await params;
     const issueId = parseInt(id);
     const issue = await db.orm.public.Issue.where({ id: issueId }).first();
