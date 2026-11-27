@@ -8,10 +8,6 @@
       "model": "Issue",
       "namespace": "public"
     },
-    "Post": {
-      "model": "Post",
-      "namespace": "public"
-    },
     "accounts": {
       "model": "Account",
       "namespace": "public"
@@ -202,6 +198,13 @@
           },
           "Issue": {
             "fields": {
+              "assignedToUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -257,9 +260,29 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "assignedToUser": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "assignedToUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
+                "assignedToUserId": {
+                  "column": "assignedToUserId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -281,100 +304,6 @@
               },
               "namespaceId": "public",
               "table": "Issue"
-            }
-          },
-          "Post": {
-            "fields": {
-              "authorId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "content": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              }
-            },
-            "relations": {
-              "author": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "authorId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "authorId": {
-                  "column": "authorId"
-                },
-                "content": {
-                  "column": "content"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "title": {
-                  "column": "title"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "Post"
             }
           },
           "Session": {
@@ -532,18 +461,18 @@
                   "namespace": "public"
                 }
               },
-              "posts": {
+              "assignedIssues": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "authorId"
+                    "assignedToUserId"
                   ]
                 },
                 "to": {
-                  "model": "Post",
+                  "model": "Issue",
                   "namespace": "public"
                 }
               },
@@ -656,6 +585,11 @@
                 }
               ],
               "columns": {
+                "assignedToUserId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -707,70 +641,17 @@
                   }
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "Post": {
-              "columns": {
-                "authorId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "content": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Post_authorId_idx_e47547ed"
+                    "name": "Issue_assignedToUserId_idx_890f5955"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "authorId"
+                      "assignedToUserId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Post"
+                    "tableName": "Issue"
                   },
                   "target": {
                     "columns": [
@@ -784,10 +665,10 @@
               "indexes": [
                 {
                   "columns": [
-                    "authorId"
+                    "assignedToUserId"
                   ],
-                  "name": "Post_authorId_idx_e47547ed",
-                  "prefix": "Post_authorId_idx",
+                  "name": "Issue_assignedToUserId_idx_890f5955",
+                  "prefix": "Issue_assignedToUserId_idx",
                   "unique": false
                 }
               ],
@@ -1093,10 +974,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b57bc3d9cafc880ba9bd1c6f3291c861ea75a6e4d7f05e687a737c43d5aa3410"
+    "storageHash": "0564c7954a258ae3ecc088cf73af59507110309615d87b5db6164113be75c788"
   },
   "execution": {
-    "executionHash": "0534205b23884dc12cb54929a33220a4c95eb42b1512438a12ecad098f56ca9a",
+    "executionHash": "1b073c411f0817c00b93ec7ef59fca2b55c6a776ac7abdb5443381bad28dc623",
     "mutations": {
       "defaults": [
         {
@@ -1130,41 +1011,6 @@
           },
           "ref": {
             "entry": "Issue",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Post",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Post",
             "field": "updatedAt",
             "namespace": "public"
           }

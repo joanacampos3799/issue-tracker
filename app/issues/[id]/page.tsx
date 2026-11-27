@@ -1,4 +1,4 @@
-import db from "@/src/prisma/db";
+import db, { Issue } from "@/src/prisma/db";
 import { Box, Flex, Grid } from "@radix-ui/themes";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -6,6 +6,7 @@ import EditIssueButton from "./EditIssueButton";
 import IssueDetails from "./IssueDetails";
 import DeleteIssueButton from "./DeleteIssueButton";
 import { auth } from "@/auth";
+import AssigneeSelect from "./AssigneeSelect";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -13,7 +14,7 @@ interface Props {
 const IssueDetailPage = async ({ params }: Props) => {
   const session = await auth();
   await connection();
-  const issue = await db.orm.public.Issue.where({
+  const issue: Issue | null = await db.orm.public.Issue.where({
     id: parseInt((await params).id),
   }).first();
   if (!issue) {
@@ -27,6 +28,7 @@ const IssueDetailPage = async ({ params }: Props) => {
       {session && (
         <Box>
           <Flex direction="column" gap="4">
+            <AssigneeSelect issue={issue} />
             <EditIssueButton issueId={issue.id} />
             <DeleteIssueButton issueId={issue.id} />
           </Flex>

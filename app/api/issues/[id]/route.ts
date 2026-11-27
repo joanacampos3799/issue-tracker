@@ -1,4 +1,4 @@
-import { IssueSchema } from "@/app/validationSchemas";
+import { PatchIssueSchema } from "@/app/validationSchemas";
 import { auth } from "@/auth";
 import db from "@/src/prisma/db";
 import { NextRequest, NextResponse } from "next/server";
@@ -11,11 +11,16 @@ export async function PATCH(request:NextRequest, { params }: { params: Promise<{
     const body= await request.json()
     const { id } = await params;
     const issueId = parseInt(id);
-    const validation =IssueSchema.safeParse(body)
+    const validation =PatchIssueSchema.safeParse(body)
     if(!validation.success){
         return NextResponse.json(validation.error,{status:400})
     }
-
+    const {title, description, status, assignedToUserId} = body;
+    if(assignedToUserId){
+       const user = await db.orm.public.User.where({id: assignedToUserId}).first()
+       if(!user)
+        return NextResponse.json({error: 'Invalid User'}, {status: 400})
+    }
     const issue = await db.orm.public.Issue.where({ id: issueId }).first();
     if (!issue) {
         return NextResponse.json({ error: "Invalid Issue" }, { status: 404 });
@@ -24,9 +29,10 @@ export async function PATCH(request:NextRequest, { params }: { params: Promise<{
     const updatedIssue = await db.orm.public.Issue
     .where({ id: issueId })
     .update({
-        title: body.title,
-        description: body.description,
-        status: body.status,
+        title,
+        description,
+        status,
+        assignedToUserId
     });
 
     return NextResponse.json(updatedIssue);
