@@ -1,47 +1,55 @@
-import { Table } from "@radix-ui/themes";
-import { Link, IssuesStatusBadge } from "@/app/components";
-import db from "@/src/prisma/db";
+import db, { statuses } from "@/src/prisma/db";
 import IssueToolbar from "./IssueToolbar";
 import { connection } from "next/server";
+import Pagination from "../components/Pagination";
+import IssuesTable, { columnsValues, IssueQuery } from "./IssuesTable";
+import { Flex } from "@radix-ui/themes";
 
-const IssuesPage = async () => {
+const IssuesPage = async ({ searchParams }: { searchParams: IssueQuery }) => {
   await connection();
-  const issues = await db.orm.public.Issue.all();
+  const page = parseInt(searchParams.page) || 1;
+  const pageSize = 10;
+
+  const status = statuses.includes(searchParams.status)
+    ? searchParams.status
+    : undefined;
+
+  const sortColumn = columnsValues.includes(searchParams.orderBy)
+    ? searchParams.orderBy
+    : undefined;
+
+  let query = db.orm.public.Issue.where({ status });
+
+  if (sortColumn) {
+    query = query.orderBy((issue) =>
+      searchParams.orderDirection === "desc"
+        ? issue[sortColumn].desc()
+        : issue[sortColumn].asc(),
+    );
+  }
+
+  const [countResult, issues] = await Promise.all([
+    db.orm.public.Issue.where({ status }).aggregate((a) => ({
+      total: a.count(),
+    })),
+    query
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .all(),
+  ]);
+
+  const issuesCount = countResult.total;
+
   return (
-    <div>
+    <Flex direction="column" gap="3">
       <IssueToolbar />
-      <Table.Root variant="surface">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeaderCell>Issue</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell className="hidden md:table-cell">
-              Status
-            </Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell className="hidden md:table-cell">
-              Created
-            </Table.ColumnHeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {issues.map((issue) => (
-            <Table.Row key={issue.id}>
-              <Table.Cell>
-                <Link href={`/issues/${issue.id}`}>{issue.title}</Link>
-                <div className="block md:hidden">
-                  <IssuesStatusBadge status={issue.status} />
-                </div>
-              </Table.Cell>
-              <Table.Cell className="hidden md:table-cell">
-                <IssuesStatusBadge status={issue.status} />
-              </Table.Cell>
-              <Table.Cell className="hidden md:table-cell">
-                {issue.createdAt.toDateString()}
-              </Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table.Root>
-    </div>
+      <IssuesTable searchParams={searchParams} issues={issues} />
+      <Pagination
+        pageSize={pageSize}
+        currentPage={page}
+        itemCount={issuesCount}
+      />
+    </Flex>
   );
 };
 
