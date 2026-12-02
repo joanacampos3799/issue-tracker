@@ -50,7 +50,7 @@ async function DashboardContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Skeleton height="20rem" />}>
       <DashboardContent />
     </Suspense>
   );
