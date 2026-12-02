@@ -2,11 +2,12 @@ import { Button, Flex } from "@radix-ui/themes";
 import Link from "next/link";
 import React, { Suspense } from "react";
 import IssueStatusFilter from "./IssueStatusFilter";
+import Skeleton from "../components/Skeleton";
 
 const IssueToolbar = () => {
   return (
     <Flex justify="between">
-      <Suspense fallback={<div className="h-8 w-40" />}>
+      <Suspense fallback={<Skeleton width="5rem" />}>
         <IssueStatusFilter />
       </Suspense>
       <Button>
