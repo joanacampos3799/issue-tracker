@@ -5,8 +5,13 @@ import IssueChart from "./IssueChart";
 import { Flex, Grid } from "@radix-ui/themes";
 
 import { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import Skeleton from "./components/Skeleton";
 
-export default async function Home() {
+async function DashboardContent() {
+  await connection();
+
   const [openResult, ipResult, closedResult] = await Promise.all([
     db.orm.public.Issue.where({ status: "OPEN" }).aggregate((a) => ({
       total: a.count(),
@@ -18,9 +23,11 @@ export default async function Home() {
       total: a.count(),
     })),
   ]);
+
   const openIssues = openResult.total;
   const ipIssues = ipResult.total;
   const closedIssues = closedResult.total;
+
   return (
     <Grid columns={{ initial: "1", md: "2" }} gap="5">
       <Flex direction="column" gap="5">
@@ -38,6 +45,14 @@ export default async function Home() {
 
       <LatestIssues />
     </Grid>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <DashboardContent />
+    </Suspense>
   );
 }
 
