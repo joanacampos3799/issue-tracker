@@ -1,10 +1,9 @@
-"use cache";
 import LatestIssues from "./LatestIssues";
 import db from "@/src/prisma/db";
 import IssueSummary from "./IssueSummary";
 import IssueChart from "./IssueChart";
 import { Flex, Grid } from "@radix-ui/themes";
-import { connection } from "next/server";
+
 import { Metadata } from "next";
 
 export default async function Home() {
