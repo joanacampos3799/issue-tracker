@@ -1,6 +1,5 @@
 import db from "@/src/prisma/db";
 import { Avatar, Card, Flex, Heading, Table } from "@radix-ui/themes";
-import React from "react";
 import { IssuesStatusBadge } from "./components";
 import Link from "next/link";
 
@@ -22,6 +21,7 @@ const LatestIssues = async () => {
                 <Flex justify="between">
                   <Flex direction="column" align="start" gap="2">
                     <Link href={`/issues/${issue.id}`}>{issue.title}</Link>{" "}
+                    <IssuesStatusBadge status={issue.status} />
                   </Flex>
                   {issue.assignedToUserId && (
                     <Avatar
@@ -33,7 +33,6 @@ const LatestIssues = async () => {
                   )}
                 </Flex>
               </Table.Cell>
-              <IssuesStatusBadge status={issue.status} />
             </Table.Row>
           ))}
         </Table.Body>

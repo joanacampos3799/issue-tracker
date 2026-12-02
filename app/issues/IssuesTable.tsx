@@ -12,10 +12,11 @@ export interface IssueQuery {
   page: string;
 }
 interface Props {
-  searchParams: IssueQuery;
+  searchParams: Promise<IssueQuery>;
   issues: Issue[];
 }
-const IssuesTable = ({ searchParams, issues }: Props) => {
+const IssuesTable = async ({ searchParams, issues }: Props) => {
+  const searchParamsResult = await searchParams;
   return (
     <Table.Root variant="surface">
       <Table.Header>
@@ -28,17 +29,19 @@ const IssuesTable = ({ searchParams, issues }: Props) => {
               <NextLink
                 href={{
                   query: {
-                    ...searchParams,
+                    ...searchParamsResult,
                     orderBy: column.value,
                     orderDirection:
-                      searchParams.orderDirection === "asc" ? "desc" : "asc",
+                      searchParamsResult.orderDirection === "asc"
+                        ? "desc"
+                        : "asc",
                   },
                 }}
               >
                 {column.label}
               </NextLink>
-              {column.value === searchParams.orderBy &&
-                (searchParams.orderDirection === "asc" ? (
+              {column.value === searchParamsResult.orderBy &&
+                (searchParamsResult.orderDirection === "asc" ? (
                   <ArrowUpIcon className="inline" />
                 ) : (
                   <ArrowDownIcon className="inline" />

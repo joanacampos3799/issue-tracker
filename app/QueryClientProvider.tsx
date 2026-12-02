@@ -1,4 +1,5 @@
-import React, { PropsWithChildren } from "react";
+"use client";
+import { PropsWithChildren } from "react";
 import {
   QueryClient,
   QueryClientProvider as ReactQueryClientProvider,

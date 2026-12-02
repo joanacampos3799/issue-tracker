@@ -4,25 +4,31 @@ import { connection } from "next/server";
 import Pagination from "../components/Pagination";
 import IssuesTable, { columnsValues, IssueQuery } from "./IssuesTable";
 import { Flex } from "@radix-ui/themes";
+import { Metadata } from "next";
 
-const IssuesPage = async ({ searchParams }: { searchParams: IssueQuery }) => {
+const IssuesPage = async ({
+  searchParams,
+}: {
+  searchParams: Promise<IssueQuery>;
+}) => {
   await connection();
-  const page = parseInt(searchParams.page) || 1;
+  const searchParamsResult = await searchParams;
+  const page = parseInt(searchParamsResult.page) || 1;
   const pageSize = 10;
 
-  const status = statuses.includes(searchParams.status)
-    ? searchParams.status
+  const status = statuses.includes(searchParamsResult.status)
+    ? searchParamsResult.status
     : undefined;
 
-  const sortColumn = columnsValues.includes(searchParams.orderBy)
-    ? searchParams.orderBy
+  const sortColumn = columnsValues.includes(searchParamsResult.orderBy)
+    ? searchParamsResult.orderBy
     : undefined;
 
   let query = db.orm.public.Issue.where({ status });
 
   if (sortColumn) {
     query = query.orderBy((issue) =>
-      searchParams.orderDirection === "desc"
+      searchParamsResult.orderDirection === "desc"
         ? issue[sortColumn].desc()
         : issue[sortColumn].asc(),
     );
@@ -54,3 +60,8 @@ const IssuesPage = async ({ searchParams }: { searchParams: IssueQuery }) => {
 };
 
 export default IssuesPage;
+
+export const metadata: Metadata = {
+  title: "Issue Tracker - Issues List",
+  description: "view all project issues",
+};

@@ -1,10 +1,11 @@
-import Image from "next/image";
-import Pagination from "./components/Pagination";
+"use cache";
 import LatestIssues from "./LatestIssues";
 import db from "@/src/prisma/db";
 import IssueSummary from "./IssueSummary";
 import IssueChart from "./IssueChart";
 import { Flex, Grid } from "@radix-ui/themes";
+import { connection } from "next/server";
+import { Metadata } from "next";
 
 export default async function Home() {
   const [openResult, ipResult, closedResult] = await Promise.all([
@@ -40,3 +41,8 @@ export default async function Home() {
     </Grid>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Issue Tracker - Dashboard",
+  description: "view a summary of project issues",
+};

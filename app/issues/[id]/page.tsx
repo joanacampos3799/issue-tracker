@@ -7,16 +7,22 @@ import IssueDetails from "./IssueDetails";
 import DeleteIssueButton from "./DeleteIssueButton";
 import { auth } from "@/auth";
 import AssigneeSelect from "./AssigneeSelect";
+import { cache } from "react";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
+
+const fetchIssue = cache((issueId: number) =>
+  db.orm.public.Issue.where({
+    id: issueId,
+  }).first(),
+);
+
 const IssueDetailPage = async ({ params }: Props) => {
   const session = await auth();
   await connection();
-  const issue: Issue | null = await db.orm.public.Issue.where({
-    id: parseInt((await params).id),
-  }).first();
+  const issue = await fetchIssue(parseInt((await params).id));
   if (!issue) {
     notFound();
   }
@@ -38,4 +44,11 @@ const IssueDetailPage = async ({ params }: Props) => {
   );
 };
 
+export async function generateMetadata({ params }: Props) {
+  const issue = await fetchIssue(parseInt((await params).id));
+  return {
+    title: issue?.title,
+    description: "Details of Issue " + issue?.id,
+  };
+}
 export default IssueDetailPage;
